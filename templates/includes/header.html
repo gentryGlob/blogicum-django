@@ -1,0 +1,24 @@
+{% load static %}
+
+{% load navigation %}
+{% get_menu_items as menu_items %}
+<header>
+  <nav class="navbar navbar-light" style="background-color: lightskyblue">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <img src="{% static 'img/logo.png' %}" width="30" height="30" class="d-inline-block align-top" alt="">
+        Блогикум
+      </a>
+      <ul class="nav nav-pills">
+        {% for item in menu_items %}
+          <li class="nav-item">              
+            <a class="nav-link {% if request.resolver_match.url_name == item.url_name %}active{% endif %}"
+            href="{% url item.url_name %}">
+              {{ item.title }}
+            </a> 
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </nav> 
+</header>
