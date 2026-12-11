@@ -17,16 +17,14 @@ from django.db.models import Count
 
 User = get_user_model()
 
+# Вынесены отдельно миксин доступа только для автора,
+# а также функция для получения постов опубликованных
+# из опубликованной категории и подходящего времени.
+
 
 class OnlyAuthorMixin(UserPassesTestMixin):
-
-     # Определяем метод test_func() для миксина UserPassesTestMixin:
     def test_func(self):
-        # Получаем текущий объект.
         object = self.get_object()
-        # Метод вернёт True или False. 
-        # Если пользователь - автор объекта, то тест будет пройден.
-        # Если нет, то будет вызвана ошибка 403.
         return object.author == self.request.user 
 
 
@@ -43,6 +41,9 @@ def get_posts_queryset(queryset=Post.objects.all(), filter_published=True):
             pub_date__lte=timezone.now(),
         )
     return queryset.order_by('-pub_date')
+
+
+# Все реализовано через встроенные CBV
 
 
 class PostListView(ListView):

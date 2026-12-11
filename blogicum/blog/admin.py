@@ -36,13 +36,9 @@ class PostAdmin(admin.ModelAdmin):
     search_fields = ('title',)
     list_filter = ('is_published',)
     list_display_links = ('title',)
-    # filter_horizontal = ('',)
+    filter_horizontal = ('',)
 
 
-# Регистрируем класс с настройками админки для моделей IceCream и Category:
 admin.site.register(Post, PostAdmin)
 admin.site.register(Category, CategoryAdmin)
-# Регистрируем модели Topping и Wrapper,
-# чтобы ими можно было управлять через админку
-# (интерфейс админки для этих моделей останется стандартным):
 admin.site.register(Location)

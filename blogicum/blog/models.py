@@ -6,8 +6,6 @@ User = get_user_model()
 
 
 class PublishedModel(models.Model):
-    """Абстрактная модель. Добвляет флаг is_published."""
-
     is_published = models.BooleanField(
         default=True,
         verbose_name='Опубликовано',
