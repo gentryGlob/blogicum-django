@@ -46,6 +46,9 @@ class Post(PublishedModel):
         null=True,
         verbose_name='Категория'
     )
+    image = models.ImageField(
+        verbose_name='Фото',
+        blank=True)
 
     class Meta:
         verbose_name = 'публикация'
@@ -82,3 +85,17 @@ class Location(PublishedModel):
 
     def __str__(self):
         return self.name
+
+
+class Comment(models.Model):
+    text = models.TextField('Текст комментария')
+    post = models.ForeignKey(
+        Post, 
+        on_delete=models.CASCADE,
+        related_name='comments',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    class Meta:
+        ordering = ('created_at',)
