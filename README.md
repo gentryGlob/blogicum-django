@@ -16,6 +16,7 @@
 - Django
 - SQLite
 - Bootstrap 5 (`django-bootstrap5`)
+- Pytest
 - HTML, CSS, JS
 
 ## Установка и запуск проекта
@@ -45,40 +46,43 @@ pip install -r requirements.txt
 
 ### 3. Применение миграций базы данных
 
-Перейдите в директорию с файлом `manage.py` (если она вложена в `blogicum/`) и выполните:
+Перейдите в директорию `blogicum/` и выполните:
 
 ```bash
-python blogicum/manage.py migrate
+python manage.py migrate
 ```
 
 ### 4. Наполнение базы данных
 
-Вы можете заполнить базу данных тестовыми данными из JSON-фикстуры:
+Чтобы заполнить базу данных тестовыми данными из JSON-фикстуры:
 
 ```bash
-python blogicum/manage.py loaddata ../db.json
+python manage.py loaddata ../db.json
 ```
 
-### 5. Создание суперпользователя (опционально)
+### 5. Создание суперпользователя
 
 Для доступа к панели администратора по адресу `/admin/`:
 
 ```bash
-python blogicum/manage.py createsuperuser
+python manage.py createsuperuser
 ```
 
 ### 6. Запуск сервера разработки
 
 ```bash
-python blogicum/manage.py runserver
+python manage.py runserver
 ```
 
 После запуска проект будет доступен в браузере по адресу `http://127.0.0.1:8000/`.
 
 ## Запуск тестов
 
-Для запуска автоматических тестов выполните:
+Для запуска автоматических тестов в корневой директории выполните:
 
 ```bash
 pytest tests/
 ```
+
+## Примечание
+Исходники `templates/`, `db.json` & `tests/` предоставлены готовыми командой Яндекс Практикума.
