@@ -17,15 +17,28 @@ from django.db.models import Count
 
 User = get_user_model()
 
-# Вынесены отдельно миксин доступа только для автора,
+# URLs
+PROFILE = "blog:profile"
+POST_DETAIL = "blog:post_detail"
+
+# Вынесены отдельно миксин доступа только для залогиненного автора,
 # а также функция для получения постов опубликованных
 # из опубликованной категории и подходящего времени.
+# Также вынесен миксин для пагинации, hardcoded значение.
 
-
-class OnlyAuthorMixin(UserPassesTestMixin):
+class OnlyAuthorMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
         object = self.get_object()
         return object.author == self.request.user 
+    
+    def handle_no_permission(self):
+        if not self.request.user.is_authenticated:
+            return super().handle_no_permission()
+        return redirect(POST_DETAIL, post_id=self.kwargs['post_id'])
+
+
+class PaginatorMixin:
+    paginate_by = 10
 
 
 def get_posts_queryset(queryset=Post.objects.all(), filter_published=True):
@@ -46,10 +59,9 @@ def get_posts_queryset(queryset=Post.objects.all(), filter_published=True):
 # Все реализовано через встроенные CBV
 
 
-class PostListView(ListView):
+class PostListView(PaginatorMixin, ListView):
     model = Post
     template_name = "blog/index.html"
-    paginate_by = 10 
 
     def get_queryset(self):
         return get_posts_queryset()
@@ -90,7 +102,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
 
     def get_success_url(self):
         return reverse(
-            'blog:profile',
+            PROFILE,
             kwargs={'username': self.request.user.username},
         )
 
@@ -100,12 +112,9 @@ class PostUpdateView(OnlyAuthorMixin, UpdateView):
     template_name = 'blog/create.html'
     pk_url_kwarg = 'post_id'
 
-    def handle_no_permission(self):
-        return redirect('blog:post_detail', post_id=self.kwargs['post_id'])
-    
     def get_success_url(self):
         return reverse(
-            'blog:post_detail',
+            POST_DETAIL,
             kwargs={'post_id': self.kwargs['post_id']},
         )
 
@@ -119,18 +128,17 @@ class PostDeleteView(OnlyAuthorMixin, DeleteView):
         context = super().get_context_data(**kwargs)
         context['form'] = PostForm(instance=self.object)
         return context
-
+    
     def get_success_url(self):
         return reverse(
-            'blog:profile',
+            PROFILE,
             kwargs={'username': self.request.user.username},
         )
 
 
-class CategoryPostsListView(ListView):
+class CategoryPostsListView(PaginatorMixin, ListView):
     model = Post
     template_name = 'blog/category.html'
-    paginate_by = 10
 
     def get_queryset(self):
         self.category = get_object_or_404(
@@ -147,10 +155,9 @@ class CategoryPostsListView(ListView):
         context['category'] = self.category
         return context
 
-class ProfileListView(ListView):
+class ProfileListView(PaginatorMixin, ListView):
     model = Post
     template_name = "blog/profile.html"
-    paginate_by = 10 
 
     def get_profile_user(self):
         return get_object_or_404(User, username=self.kwargs["username"])
@@ -170,7 +177,7 @@ class ProfileListView(ListView):
         context['profile'] = self.get_profile_user()
         return context
 
-
+    
 class ProfileUpdateView(LoginRequiredMixin, UpdateView):
     model = User
     fields = ('first_name', 'last_name', 'username', 'email')
@@ -181,7 +188,7 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_success_url(self):
         return reverse(
-            'blog:profile',
+            PROFILE,
             kwargs={'username': self.request.user.username},
         )
 
@@ -200,7 +207,7 @@ class CommentCreateView(LoginRequiredMixin, CreateView):
 
     def get_success_url(self):
         return reverse(
-            'blog:post_detail',
+            POST_DETAIL,
             kwargs={'post_id': self.kwargs['post_id']},
         )
 
@@ -212,7 +219,7 @@ class CommentUpdateView(OnlyAuthorMixin, UpdateView):
 
     def get_success_url(self):
         return reverse(
-            'blog:post_detail',
+            POST_DETAIL,
             kwargs={'post_id': self.kwargs['post_id']},
         )
     
@@ -223,6 +230,6 @@ class CommentDeleteView(OnlyAuthorMixin, DeleteView):
 
     def get_success_url(self):
         return reverse(
-            'blog:post_detail',
+            POST_DETAIL,
             kwargs={'post_id': self.kwargs['post_id']},
         )
